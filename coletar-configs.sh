@@ -2,7 +2,8 @@
 # Junta as configurações do design (niri + DMS + temas + terminal) num tarball.
 # Somente leitura: não altera nada, não coleta senhas, chaves SSH nem dados de navegador.
 # Uso: bash coletar-configs.sh
-set -u
+set -euo pipefail
+umask 077
 
 OUT="$HOME/void-design.tar.gz"
 CANDIDATOS=(
@@ -37,7 +38,16 @@ fi
 
 echo "Coletando:"
 printf '  %s\n' "${EXISTEM[@]}"
-tar -czf "$OUT" -C "$HOME" "${EXISTEM[@]}"
+# -h segue symlinks (configs geridas por stow entram de verdade);
+# excludes barram segredo que por acaso more dentro de uma pasta de config.
+tar -chzf "$OUT" -C "$HOME" \
+  --exclude='*token*' --exclude='*secret*' --exclude='*password*' \
+  --exclude='*.key' --exclude='*.pem' --exclude='credentials*' \
+  --exclude='.config/xfce4/*session*' \
+  "${EXISTEM[@]}"
+tar -tzf "$OUT" >/dev/null
+chmod 600 "$OUT"
 ls -lh "$OUT"
 echo "Pronto: $OUT"
+echo "Revise o conteúdo antes de compartilhar (tar -tzf \"$OUT\")."
 echo "Junte também um print da tela e o arquivo do wallpaper."
