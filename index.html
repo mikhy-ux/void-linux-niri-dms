@@ -151,7 +151,7 @@
   .bar-icon[aria-pressed="true"]{background:var(--primary-container);color:var(--on-primary-container)}
   .bar-icon svg{width:19px;height:19px}
   .ws-btn{height:32px;min-width:32px;border-radius:999px;font-size:13px;font-weight:600;
-    color:var(--on-surface-variant);padding:0 6px;transition:all .3s;display:grid;place-items:center}
+    color:var(--on-surface-variant);padding:0 6px;transition:background .3s,color .3s,padding .3s,border-radius .3s;display:grid;place-items:center}
   .ws-btn{font-size:14px}
   .ws-btn.active{background:var(--peach-light);color:#4a2417;padding:0 13px;border-radius:999px}
   .ws-extra{display:flex;gap:2px;color:var(--on-surface-variant)}
@@ -223,6 +223,7 @@
   .desktop.overview .col,.desktop.overview .col.narrow{flex-basis:23.5%}
   .desktop.xfce .track{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;padding:64px 26px 86px;scroll-snap-type:none}
   .desktop.xfce .col,.desktop.xfce .col.narrow{flex:1 1 44%;min-height:44%}
+  .desktop.xfce.overview .col,.desktop.xfce.overview .col.narrow{flex:1 1 30%;min-height:44%}
 
   /* janelas */
   .window{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:var(--r-xl);overflow:hidden;
@@ -230,6 +231,7 @@
     border:2px solid transparent;box-shadow:0 18px 44px rgba(0,0,0,.42);opacity:.95;
     transition:border-color .25s,opacity .25s,border-radius .35s}
   .window.focused{border-color:var(--primary);opacity:1}
+  .window:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
   .desktop.xfce .window{border-radius:6px;border-color:rgba(255,255,255,.16)}
   .desktop.xfce .window.focused{border-color:#5294e2}
   .titlebar{display:flex;align-items:center;gap:10px;padding:12px 14px 4px;flex:none}
@@ -252,7 +254,8 @@
   .term{font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.62}
   .fetch{display:flex;gap:26px;flex-wrap:wrap}
   .fetch pre{margin:0;color:var(--primary);font-size:12.5px;line-height:1.35;font-weight:700}
-  .fetch dl{margin:0;min-width:240px;flex:1}
+  .fetch .fetch-info{min-width:240px;flex:1}
+  .fetch dl{margin:0}
   .fetch .who{font-weight:700;margin-bottom:2px}
   .fetch .who b{color:var(--primary)}
   .fetch .rule{color:var(--on-surface-variant);margin-bottom:8px}
@@ -362,7 +365,7 @@
   .w-media b{font-size:17px;display:block}
   .w-media .m-head span{color:var(--on-surface-variant);font-size:13.5px}
   .w-media .lyrics{margin:16px 0 4px;display:grid;gap:9px;font-size:15.5px}
-  .w-media .lyrics p{margin:0;color:rgba(246,232,220,.45)}
+  .w-media .lyrics p{margin:0;color:rgba(246,232,220,.8)}
   .w-media .lyrics p.on{color:#fff;font-weight:600}
   .w-media .m-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.25);margin:16px 0 6px;position:relative}
   .w-media .m-bar i{position:absolute;left:0;top:0;bottom:0;width:38%;background:#fff;border-radius:99px}
@@ -373,7 +376,7 @@
   .w-media .m-ctrl svg{width:24px;height:24px}
   .w-right{display:flex;flex-direction:column;gap:14px;min-width:0;max-height:100%;overflow-y:auto;scrollbar-width:none}
   .w-right::-webkit-scrollbar{display:none}
-  .w-weather{background:linear-gradient(150deg,#d08a6e,var(--peach));color:#fff;border-radius:26px;padding:20px}
+  .w-weather{background:linear-gradient(150deg,#9c5138,#7e3f2b);color:#fff;border-radius:26px;padding:20px}
   .w-weather .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   .w-weather .loc{font-size:14px;font-weight:600;opacity:.92}
   .w-weather .cond{font-size:19px;font-weight:600;margin-top:14px}
@@ -385,7 +388,7 @@
   .w-cal table{width:100%;border-collapse:collapse;margin-top:12px;text-align:center;font-size:13.5px}
   .w-cal th{color:var(--on-surface-variant);font-weight:500;padding:5px 0}
   .w-cal td{padding:6px 0;color:var(--on-surface)}
-  .w-cal td.out{color:rgba(246,232,220,.32)}
+  .w-cal td.out{color:rgba(246,232,220,.65)}
   .w-cal td.today{background:var(--peach-light);color:#4a2417;font-weight:700;border-radius:50%}
   .w-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:rgba(20,12,7,.55);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:26px;padding:10px}
@@ -448,7 +451,7 @@
   .xfce-dock-hint{display:none;font:inherit;cursor:pointer;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:39;
     font-size:12.5px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);border-radius:999px;
     padding:5px 13px;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
-  .desktop.xfce .xfce-dock-hint{display:block;opacity:1;bottom:78px}
+  .desktop.xfce .xfce-dock-hint{display:block;opacity:1;bottom:78px;pointer-events:auto}
 
   /* embaixo do desktop */
   .under{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
@@ -543,7 +546,7 @@
     .ws-extra{display:none}
   }
   @media (prefers-reduced-motion:reduce){
-    *{transition:none!important;scroll-behavior:auto!important}
+    *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   }
 </style>
 </head>
@@ -589,16 +592,16 @@
       </div>
       <div class="bar-group">
         <span class="ram-pill" id="ramPill" title="RAM em idle, dentro da faixa de 600–800 MB que tu contou">712 MB</span>
-        <button class="bar-icon hide-m" aria-label="Rede — NetworkManager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></button>
-        <button class="bar-icon hide-m" aria-label="Som — PipeWire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+        <button class="bar-icon hide-m" tabindex="-1" aria-hidden="true" aria-label="Rede — NetworkManager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></button>
+        <button class="bar-icon hide-m" tabindex="-1" aria-hidden="true" aria-label="Som — PipeWire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
         <span class="clock clock-pill"><span id="clockTime" style="color:var(--on-surface)"></span><span id="clockDate"></span></span>
-        <button class="bar-icon hide-m" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></button>
-        <button class="bar-icon hide-m" aria-label="Energia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg></button>
+        <button class="bar-icon hide-m" tabindex="-1" aria-hidden="true" aria-label="Notificações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></button>
+        <button class="bar-icon hide-m" tabindex="-1" aria-hidden="true" aria-label="Energia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg></button>
       </div>
     </div>
 
     <!-- painel do DMS -->
-    <aside class="sidebar" id="sidebar" aria-label="Painel de ajustes rápidos do DankMaterialShell">
+    <aside class="sidebar" id="sidebar" inert aria-hidden="true" aria-label="Painel de ajustes rápidos do DankMaterialShell">
       <div class="side-head">
         <span class="avatar" aria-hidden="true">ju</span>
         <span><b>ju</b><span>Samsung NP550XCJ · Void</span></span>
@@ -656,7 +659,7 @@
           <div class="titlebar">
             <span class="app-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5-5 5M12.5 17H19"/></svg></span>
             <span class="t">terminal <span>· /home/mikhy</span></span>
-            <span class="win-btns"><button aria-label="Minimizar (decorativo)">–</button><button aria-label="Maximizar (decorativo)">▢</button><button aria-label="Fechar (decorativo)">✕</button></span>
+            <span class="win-btns"><button tabindex="-1" aria-hidden="true" aria-label="Minimizar (decorativo)">–</button><button tabindex="-1" aria-hidden="true" aria-label="Maximizar (decorativo)">▢</button><button tabindex="-1" aria-hidden="true" aria-label="Fechar (decorativo)">✕</button></span>
           </div>
           <div class="win-body term">
             <div class="prompt-line"><b>mikhy@void</b>:~$ fastfetch</div>
@@ -669,9 +672,10 @@
        \ /
         V
    v o i d</pre>
-              <dl>
+              <div class="fetch-info">
                 <div class="who"><b>ju</b>@<b>void</b></div>
                 <div class="rule">-----------------</div>
+                <dl>
                 <div class="row"><dt>Host</dt><dd>Samsung NP550XCJ-KO1BR</dd></div>
                 <div class="row"><dt>OS</dt><dd>Void Linux glibc <span class="dim">· runit, LightDM</span></dd></div>
                 <div class="row"><dt>CPU</dt><dd>Celeron 5205U <span class="dim">· 2 núcleos</span></dd></div>
@@ -681,13 +685,14 @@
                 <div class="row"><dt>Visual</dt><dd>Material <span class="dim">· o do end4pC++, sem compilar</span></dd></div>
                 <div class="row"><dt>Base</dt><dd>XFCE <span class="dim">· Arc-Dark + Papirus, de fallback</span></dd></div>
                 <div class="row"><dt>Memória</dt><dd><span id="fetchRam">712</span> MiB <span class="dim">/ 3,6 GiB em idle</span></dd></div>
+                </dl>
                 <div class="swatches" aria-hidden="true">
                   <i style="background:var(--surface-highest)"></i><i style="background:var(--primary)"></i>
                   <i style="background:var(--secondary)"></i><i style="background:var(--tertiary)"></i>
                   <i style="background:var(--amber)"></i><i style="background:var(--primary-container)"></i>
                   <i style="background:var(--on-surface)"></i>
                 </div>
-              </dl>
+              </div>
             </div>
             <div class="term-out" id="termOut">dica: digita "help" aqui embaixo e aperta Enter.</div>
             <form class="term-form" id="termForm">
@@ -706,12 +711,12 @@
           <div class="titlebar">
             <span class="app-dot alt2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V10M9.5 19V5M15 19v-8M20 19V8"/></svg></span>
             <span class="t">memória <span>· o gargalo da máquina</span></span>
-            <span class="win-btns"><button aria-label="Minimizar (decorativo)">–</button><button aria-label="Fechar (decorativo)">✕</button></span>
+            <span class="win-btns"><button tabindex="-1" aria-hidden="true" aria-label="Minimizar (decorativo)">–</button><button tabindex="-1" aria-hidden="true" aria-label="Fechar (decorativo)">✕</button></span>
           </div>
           <div class="win-body">
             <div class="ram-big"><span class="n" id="ramBig">712</span><span class="u">MB em idle, de 3,6 GB</span></div>
             <p class="ram-note">Foi a RAM que decidiu tudo nessa história: <b>3,6 GB</b> não compilaram o end4pC++, mas seguram o niri + DMS em <b>600–800 MB</b> de idle — com <b>zram de 1,8 GB</b> e earlyoom pra não congelar.</p>
-            <div class="mem-bar" role="img" aria-label="Uso de memória: cerca de 712 MB usados de 3,6 GB, mais 1,8 GB de zram">
+            <div class="mem-bar" id="memBar" role="progressbar" aria-valuemin="0" aria-valuemax="3600" aria-valuenow="712" aria-label="Uso de memória: cerca de 712 MB usados de 3,6 GB, mais 1,8 GB de zram">
               <i id="memUsed" style="background:var(--primary);width:19.8%"></i>
               <i style="background:var(--tertiary-container);width:50%"></i>
               <i style="background:transparent;flex:1"></i>
@@ -734,7 +739,7 @@
           <div class="titlebar">
             <span class="app-dot alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></span>
             <span class="t">sessão <span>· LightDM</span></span>
-            <span class="win-btns"><button aria-label="Fechar (decorativo)">✕</button></span>
+            <span class="win-btns"><button tabindex="-1" aria-hidden="true" aria-label="Fechar (decorativo)">✕</button></span>
           </div>
           <div class="win-body" style="padding-top:6px;padding-bottom:10px">
             <div class="session-row">
@@ -757,14 +762,14 @@
           <div class="titlebar">
             <span class="app-dot alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg></span>
             <span class="t">configuração <span>· ~/.config/niri/config.kdl</span></span>
-            <span class="win-btns"><button aria-label="Minimizar (decorativo)">–</button><button aria-label="Fechar (decorativo)">✕</button></span>
+            <span class="win-btns"><button tabindex="-1" aria-hidden="true" aria-label="Minimizar (decorativo)">–</button><button tabindex="-1" aria-hidden="true" aria-label="Fechar (decorativo)">✕</button></span>
           </div>
           <div class="win-body">
             <div class="code"><span class="c">// validada pelo próprio niri</span>
 <span class="k">spawn-at-startup</span> <span class="s">"dms"</span> <span class="c">// DankMaterialShell</span>
 <span class="k">input</span> { <span class="s">touchpad</span> { tap; natural-scroll; } }
 <span class="c">// ELAN I2C via libinput, não synaptics</span></div>
-            <div class="keys" aria-label="Atalhos configurados no niri">
+            <div class="keys" role="group" aria-label="Atalhos configurados no niri">
               <div class="key-row"><span class="combo"><kbd>Mod</kbd><kbd>Espaço</kbd></span><span>busca / launcher</span></div>
               <div class="key-row"><span class="combo"><kbd>Mod</kbd><kbd>V</kbd></span><span>histórico da área de transferência</span></div>
               <div class="key-row"><span class="combo"><kbd>Mod</kbd><kbd>L</kbd></span><span>bloquear a tela</span></div>
@@ -804,7 +809,7 @@
           <div class="titlebar">
             <span class="app-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3.5h9L19 7.5v13H6z"/><path d="M9 12h6M9 16h6"/></svg></span>
             <span class="t">notas <span>· o-sistema.txt</span></span>
-            <span class="win-btns"><button aria-label="Fechar (decorativo)">✕</button></span>
+            <span class="win-btns"><button tabindex="-1" aria-hidden="true" aria-label="Fechar (decorativo)">✕</button></span>
           </div>
           <div class="win-body">
             <ul class="check">
@@ -820,7 +825,7 @@
           <div class="titlebar">
             <span class="app-dot alt2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
             <span class="t">arquivos <span>· /home/mikhy</span></span>
-            <span class="win-btns"><button aria-label="Fechar (decorativo)">✕</button></span>
+            <span class="win-btns"><button tabindex="-1" aria-hidden="true" aria-label="Fechar (decorativo)">✕</button></span>
           </div>
           <div class="win-body">
             <div class="folders">
@@ -835,7 +840,7 @@
     </div>
 
     <!-- widgets do desktop, no layout do print do end4pC, com os dados dele -->
-    <div class="widgets" id="widgets" aria-label="Widgets do desktop no layout do end4pC">
+    <div class="widgets" id="widgets" role="region" aria-label="Widgets do desktop no layout do end4pC">
       <div class="w-left">
         <div class="w-clock"><div class="hh" id="wClock">--:--</div><div class="dd" id="wDate"></div></div>
         <div class="w-card w-media">
@@ -851,9 +856,9 @@
           <div class="m-bar" aria-hidden="true"><i></i></div>
           <div class="m-times"><span>0:00</span><span>0:00</span></div>
           <div class="m-ctrl">
-            <button aria-label="Faixa anterior (decorativo)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
-            <button class="play" aria-label="Tocar ou pausar (decorativo)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
-            <button aria-label="Próxima faixa (decorativo)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
+            <button tabindex="-1" aria-hidden="true" aria-label="Faixa anterior (decorativo)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
+            <button tabindex="-1" aria-hidden="true" class="play" aria-label="Tocar ou pausar (decorativo)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+            <button tabindex="-1" aria-hidden="true" aria-label="Próxima faixa (decorativo)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
           </div>
         </div>
       </div>
@@ -861,7 +866,7 @@
       <div class="w-right">
         <div class="w-weather">
           <div class="top">
-            <span><span class="loc">Clima</span><div class="cond">sem localização registrada</div></span>
+            <div><span class="loc">Clima</span><div class="cond">sem localização registrada</div></div>
             <span class="temp">—°</span>
           </div>
           <p>No print do projeto esse card é pêssego, com a temperatura gigante. Cidade e graus eram do autor do end4pC — os teus não estão no histórico.</p>
@@ -918,12 +923,12 @@
       </span>
     </div>
     <!-- XFCE: dock inferior que se esconde, Claude fixado -->
-    <div class="xfce-dock" aria-label="Dock inferior do XFCE (se esconde sozinha; passe o mouse)">
-      <button aria-label="Firefox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.4 5.9 12 3.5z"/></svg></button>
-      <button aria-label="Terminal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5-5 5M12.5 17H19"/></svg></button>
-      <button class="claude-pin" aria-label="Claude (fixado na dock)" title="Claude, fixado a teu pedido">C</button>
-      <button aria-label="Pasta pessoal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-      <button aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg></button>
+    <div class="xfce-dock" role="group" aria-label="Dock inferior do XFCE (se esconde sozinha; passe o mouse)">
+      <button tabindex="-1" aria-hidden="true" aria-label="Firefox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.4 5.9 12 3.5z"/></svg></button>
+      <button tabindex="-1" aria-hidden="true" aria-label="Terminal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l5 5-5 5M12.5 17H19"/></svg></button>
+      <button tabindex="-1" aria-hidden="true" class="claude-pin" aria-label="Claude (fixado na dock)" title="Claude, fixado a teu pedido">C</button>
+      <button tabindex="-1" aria-hidden="true" aria-label="Pasta pessoal"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button tabindex="-1" aria-hidden="true" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg></button>
     </div>
     <button class="xfce-dock-hint" id="xfceDockHint">dock inferior do XFCE — ela se esconde sozinha; toca pra testar</button>
   </section>
@@ -1039,6 +1044,8 @@
   var barTitle = document.getElementById('barTitle');
   var where = document.getElementById('where');
   var current = 0, mode = 'niri';
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var scrollBehavior = reducedMotion ? 'auto' : 'smooth';
 
   var dotsWrap = document.getElementById('dots');
   var dots = cols.map(function(col, i){
@@ -1052,9 +1059,9 @@
 
   function setCurrent(i){
     current = Math.max(0, Math.min(cols.length - 1, i));
-    wsBtns.forEach(function(b, j){ b.classList.toggle('active', j === current); });
-    dockBtns.forEach(function(b, j){ b.classList.toggle('active', j === current); });
-    dots.forEach(function(b, j){ b.classList.toggle('active', j === current); });
+    wsBtns.forEach(function(b, j){ b.classList.toggle('active', j === current); if (j === current) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    dockBtns.forEach(function(b, j){ b.classList.toggle('active', j === current); if (j === current) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    dots.forEach(function(b, j){ b.classList.toggle('active', j === current); if (j === current) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     where.textContent = 'coluna ' + (current+1) + '/' + cols.length + ' · ' + cols[current].dataset.name;
     document.getElementById('prevBtn').disabled = current === 0;
     document.getElementById('nextBtn').disabled = current === cols.length - 1;
@@ -1064,13 +1071,13 @@
     var t = win.dataset.title || '';
     var parts = t.split(' — ');
     barTitle.textContent = parts[0];
-    document.getElementById('barSub').textContent = (parts[1] || '') + ' · mikhy@void';
+    document.getElementById('barSub').textContent = parts[1] ? parts[1] + ' · mikhy@void' : 'mikhy@void';
   }
   function goTo(i){
     i = Math.max(0, Math.min(cols.length - 1, i));
     if (mode === 'niri') {
       var col = cols[i];
-      track.scrollTo({ left: col.offsetLeft - (track.clientWidth - col.clientWidth) / 2, behavior: 'smooth' });
+      track.scrollTo({ left: col.offsetLeft - (track.clientWidth - col.clientWidth) / 2, behavior: scrollBehavior });
     }
     setCurrent(i);
     var win = cols[i].querySelector('.window');
@@ -1081,12 +1088,18 @@
   document.getElementById('prevBtn').addEventListener('click', function(){ goTo(current - 1); });
   document.getElementById('nextBtn').addEventListener('click', function(){ goTo(current + 1); });
   document.addEventListener('keydown', function(e){
-    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    if (e.key === 'ArrowRight') goTo(current + 1);
-    if (e.key === 'ArrowLeft') goTo(current - 1);
+    if (e.key === 'Escape' && desktop.classList.contains('sidebar-open')) { toggleSidebar(false); return; }
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (desktop.classList.contains('widgets-mode')) return;
+    var ae = document.activeElement;
+    if (ae && ae.closest && ae.closest('button,input,textarea,select,a,[tabindex]')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
   });
   track.querySelectorAll('.window').forEach(function(win){
+    win.setAttribute('tabindex', '0');
     win.addEventListener('click', function(){ focusWindow(win); });
+    win.addEventListener('focus', function(){ focusWindow(win); });
   });
   var scrollTick = false;
   track.addEventListener('scroll', function(){
@@ -1124,6 +1137,7 @@
     sessXfce.textContent = m === 'xfce' ? 'em uso' : 'entrar';
     document.getElementById('dotNiri').classList.toggle('off', m !== 'niri');
     document.getElementById('dotXfce').classList.toggle('off', m !== 'xfce');
+    if (m === 'xfce' && desktop.classList.contains('sidebar-open')) toggleSidebar(false, false);
     if (m === 'niri') goTo(current);
   }
   btnNiri.addEventListener('click', function(){ setMode('niri'); });
@@ -1133,10 +1147,21 @@
 
   /* painel do DMS + toggles */
   var sidebarBtn = document.getElementById('sidebarBtn');
-  function toggleSidebar(force){
+  var sidebar = document.getElementById('sidebar');
+  function toggleSidebar(force, returnFocus){
     var open = typeof force === 'boolean' ? force : !desktop.classList.contains('sidebar-open');
     desktop.classList.toggle('sidebar-open', open);
     sidebarBtn.setAttribute('aria-pressed', String(open));
+    if (open) {
+      sidebar.removeAttribute('inert');
+      sidebar.setAttribute('aria-hidden', 'false');
+      document.getElementById('sidebarClose').focus();
+    } else {
+      var hadFocus = sidebar.contains(document.activeElement);
+      sidebar.setAttribute('inert', '');
+      sidebar.setAttribute('aria-hidden', 'true');
+      if (hadFocus && returnFocus !== false) sidebarBtn.focus();
+    }
   }
   sidebarBtn.addEventListener('click', function(){ toggleSidebar(); });
   document.getElementById('sidebarClose').addEventListener('click', function(){ toggleSidebar(false); });
@@ -1160,7 +1185,7 @@
       });
       barStyleName.textContent = b.querySelector('b').textContent;
       if (mode !== 'niri') setMode('niri');
-      desktop.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      desktop.scrollIntoView({ behavior: scrollBehavior, block: 'center' });
     });
   });
 
@@ -1184,16 +1209,10 @@
     document.getElementById('clockDate').textContent = date;
     document.getElementById('clockTime').textContent = time;
     document.getElementById('xfceClock').textContent = date + '  ' + time;
+    document.getElementById('wClock').textContent = time;
+    document.getElementById('wDate').textContent = date.replace(/\./g, '');
   }
-  tickClock(); setInterval(tickClock, 20000);
-  function tickWidgets(){
-    var now = new Date();
-    document.getElementById('wClock').textContent =
-      now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    document.getElementById('wDate').textContent =
-      now.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).replace(/\./g, '');
-  }
-  tickWidgets(); setInterval(tickWidgets, 20000);
+  tickClock();
   (function buildCalendar(){
     var now = new Date(), y = now.getFullYear(), m = now.getMonth();
     document.getElementById('calYear').textContent = y;
@@ -1235,13 +1254,30 @@
     document.getElementById('memUsedLbl').textContent = '~' + ram + ' MB';
     document.getElementById('memUsed2').textContent = '~' + ram + ' MB';
     document.getElementById('memPct').textContent = Math.round(ram / 3600 * 100);
+    var memBar = document.getElementById('memBar');
+    memBar.setAttribute('aria-valuenow', String(ram));
+    memBar.setAttribute('aria-label', 'Uso de memória: cerca de ' + ram + ' MB usados de 3,6 GB, mais 1,8 GB de zram');
   }
   paintRam();
-  setInterval(function(){
+  function tickRam(){
     ram = Math.max(600, Math.min(800, ram + Math.round((Math.random() - 0.5) * 36)));
     paintRam();
     document.getElementById('cpuPct').textContent = 6 + Math.round(Math.random() * 16);
-  }, 2600);
+  }
+  var clockTimer = null, ramTimer = null;
+  function startTimers(){
+    if (clockTimer === null) clockTimer = setInterval(tickClock, 20000);
+    if (ramTimer === null) ramTimer = setInterval(tickRam, 2600);
+  }
+  function stopTimers(){
+    if (clockTimer !== null) { clearInterval(clockTimer); clockTimer = null; }
+    if (ramTimer !== null) { clearInterval(ramTimer); ramTimer = null; }
+  }
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stopTimers();
+    else { tickClock(); startTimers(); }
+  });
+  if (!document.hidden) startTimers();
 
   /* terminal de mentirinha, com os fatos */
   var termOut = document.getElementById('termOut');
@@ -1263,7 +1299,7 @@
     if (cmd === 'clear') { termOut.textContent = ''; return; }
     if (cmd === 'xfce') setMode('xfce');
     termOut.textContent = 'mikhy@void:~$ ' + cmd + '\n' +
-      (answers[cmd] || 'comando não encontrado: ' + cmd + '\ndigita "help" pra ver o que tem.');
+      (Object.hasOwn(answers, cmd) ? answers[cmd] : 'comando não encontrado: ' + cmd + '\ndigita "help" pra ver o que tem.');
   });
 
   document.getElementById('xfceDockHint').addEventListener('click', function(){
