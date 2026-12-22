@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Meu Void Linux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f0e;
+    --panel:#121816;
+    --panel2:#171f1c;
+    --line:#26312c;
+    --text:#e8f0ec;
+    --muted:#9db3a8;
+    --faint:#6f857a;
+    --accent:#5ec98a;
+    --accent-dim:rgba(94,201,138,.16);
+    --amber:#e8b45a;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 56px}
+
+  /* ---------- intro ---------- */
+  .intro{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+  .intro-text{max-width:680px}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:13px;color:var(--muted);background:var(--panel)}
+  .pill i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:block}
+  h1{font-size:clamp(32px,5.4vw,54px);line-height:1.04;margin:16px 0 12px;letter-spacing:-.02em;font-weight:700}
+  h1 .void{color:var(--accent)}
+  .intro p{margin:0;color:var(--muted);font-size:17px;line-height:1.55;max-width:60ch}
+  .intro p strong{color:var(--text);font-weight:600}
+
+  .controls{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+  .segmented{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+  .segmented button{flex:1;padding:9px 18px;border-radius:999px;font-weight:600;font-size:15px;color:var(--muted);
+    transition:background .2s,color .2s;white-space:nowrap}
+  .segmented button[aria-pressed="true"]{background:var(--accent);color:#0a1510}
+  .hint{font-size:13.5px;color:var(--faint);text-align:center;margin:0}
+  .hint kbd{font-family:"IBM Plex Mono",monospace;background:var(--panel2);border:1px solid var(--line);
+    border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px;color:var(--muted)}
+
+  /* ---------- desktop frame ---------- */
+  .desktop{
+    position:relative;height:min(720px,84vh);min-height:560px;border-radius:22px;overflow:hidden;
+    border:1px solid #2c3a33;box-shadow:0 30px 80px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.4);
+    background:
+      radial-gradient(900px 520px at 82% -10%,rgba(94,201,138,.20),transparent 60%),
+      radial-gradient(700px 500px at -10% 110%,rgba(38,110,140,.28),transparent 60%),
+      linear-gradient(155deg,#101a16 0%,#0c130f 45%,#0a100d 100%);
+    transition:filter .5s;
+  }
+  .desktop.xfce{filter:saturate(.72) hue-rotate(-14deg)}
+  .desktop::before{ /* faint grid, like graph paper under the windows */
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:
+      linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-size:44px 44px;
+  }
+  .desktop::after{ /* big ghost V */
+    content:"V";position:absolute;right:-30px;bottom:-150px;font-size:480px;font-weight:700;line-height:1;
+    color:transparent;-webkit-text-stroke:1.5px rgba(94,201,138,.13);pointer-events:none;
+    font-family:"IBM Plex Sans",sans-serif;
+  }
+
+  /* ---------- DMS bar ---------- */
+  .dms-bar{
+    position:absolute;top:12px;left:12px;right:12px;z-index:30;height:48px;
+    display:flex;align-items:center;gap:10px;padding:0 8px;
+    transition:opacity .35s,transform .35s;
+  }
+  .desktop.xfce .dms-bar{opacity:0;transform:translateY(-64px);pointer-events:none}
+  .bar-group{display:flex;align-items:center;gap:6px;background:rgba(18,26,22,.78);
+    border:1px solid rgba(255,255,255,.07);border-radius:999px;padding:5px 8px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .bar-group.grow{flex:1;justify-content:center;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .void-mark{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--accent);display:grid;place-items:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;color:var(--accent);flex:none}
+  .ws-btn{min-width:36px;height:36px;border-radius:999px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;
+    color:var(--muted);padding:0 10px;transition:background .2s,color .2s}
+  .ws-btn:hover{color:var(--text)}
+  .ws-btn.active{background:var(--accent);color:#0a1510;font-weight:600}
+  .bar-title{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-title b{color:var(--text);font-weight:600}
+  .clock{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;white-space:nowrap;display:flex;gap:8px;align-items:baseline;padding:0 6px}
+  .clock span{color:var(--faint);font-weight:400}
+  .ram-pill{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--accent);white-space:nowrap;padding:0 4px}
+  .bar-icon{width:36px;height:36px;display:grid;place-items:center;color:var(--muted);border-radius:50%}
+  .bar-icon:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .bar-icon svg{width:18px;height:18px}
+
+  /* ---------- niri track ---------- */
+  .track{
+    position:absolute;inset:0;padding:76px 26px 30px;display:flex;gap:22px;z-index:10;
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;
+    transition:padding .4s;
+  }
+  .track::-webkit-scrollbar{display:none}
+  .col{flex:0 0 min(600px,62%);scroll-snap-align:center;display:flex;flex-direction:column;gap:22px;min-height:0;
+    transition:flex-basis .45s cubic-bezier(.4,0,.2,1)}
+  .col.narrow{flex-basis:min(430px,48%)}
+  .desktop.overview .col{flex-basis:23.5%}
+  .desktop.overview .col.narrow{flex-basis:23.5%}
+  .desktop.xfce .track{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;padding:26px 26px 78px;scroll-snap-type:none}
+  .desktop.xfce .col{flex:1 1 44%;min-height:44%}
+  .desktop.xfce .col.narrow{flex:1 1 44%}
+
+  /* ---------- windows ---------- */
+  .window{
+    flex:1;min-height:0;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+    background:rgba(16,22,19,.92);border:1.5px solid rgba(255,255,255,.08);
+    box-shadow:0 18px 44px rgba(0,0,0,.45);opacity:.94;transition:border-color .25s,opacity .25s,border-radius .35s;
+  }
+  .window.focused{border-color:var(--accent);opacity:1;box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 1px var(--accent-dim)}
+  .desktop.xfce .window{border-radius:7px;border-color:rgba(255,255,255,.14)}
+  .desktop.xfce .window.focused{border-color:#7aa5c4;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+  .titlebar{display:flex;align-items:center;gap:9px;padding:9px 12px;background:rgba(255,255,255,.035);
+    border-bottom:1px solid rgba(255,255,255,.06);flex:none}
+  .titlebar .app-dot{width:11px;height:11px;border-radius:3.5px;background:var(--accent);flex:none}
+  .titlebar .app-dot.blue{background:#5aa7c9}.titlebar .app-dot.amber{background:var(--amber)}.titlebar .app-dot.violet{background:#a78bda}
+  .titlebar .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .titlebar .t span{color:var(--faint);font-weight:400}
+  .titlebar .win-btns{margin-left:auto;display:flex;gap:2px}
+  .titlebar .win-btns button{width:36px;height:32px;border-radius:8px;color:var(--faint);font-size:14px;display:grid;place-items:center}
+  .titlebar .win-btns button:hover{background:rgba(255,255,255,.08);color:var(--text)}
+  .win-body{flex:1;min-height:0;overflow:auto;padding:18px;scrollbar-width:thin;scrollbar-color:#33413a transparent}
+
+  /* terminal */
+  .term{font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.62}
+  .fetch{display:flex;gap:26px;flex-wrap:wrap}
+  .fetch pre{margin:0;color:var(--accent);font-size:12.5px;line-height:1.35;font-weight:600}
+  .fetch dl{margin:0;min-width:230px;flex:1}
+  .fetch .who{font-weight:600;margin-bottom:2px}
+  .fetch .who b{color:var(--accent)}
+  .fetch .rule{color:var(--faint);margin-bottom:8px}
+  .fetch .row{display:flex;gap:8px}
+  .fetch dt{color:var(--accent);font-weight:600;flex:0 0 86px}
+  .fetch dd{margin:0;color:#d7e4dc}
+  .fetch dd .dim{color:var(--faint)}
+  .swatches{display:flex;gap:6px;margin-top:14px}
+  .swatches i{width:26px;height:15px;border-radius:4px;display:block}
+  .prompt-line{margin-top:18px;color:var(--muted)}
+  .prompt-line b{color:var(--accent)}
+  .term-out{white-space:pre-wrap;color:#c9d9cf;margin-top:6px}
+  .term-form{display:flex;align-items:center;gap:8px;margin-top:10px;border-top:1px dashed rgba(255,255,255,.09);padding-top:12px}
+  .term-form label{color:var(--accent);font-weight:600;flex:none}
+  .term-form input{flex:1;min-width:0;background:none;border:0;color:var(--text);
+    font-family:"IBM Plex Mono",monospace;font-size:13.5px;min-height:36px;padding:0}
+  .term-form input::placeholder{color:var(--faint)}
+  .term-form button{flex:none;border:1px solid var(--line);border-radius:8px;padding:0 14px;font-size:13px;color:var(--muted)}
+  .term-form button:hover{color:var(--text);border-color:var(--accent)}
+
+  /* monitor */
+  .ram-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .ram-big .n{font-family:"IBM Plex Mono",monospace;font-size:44px;font-weight:600;line-height:1;color:var(--accent)}
+  .ram-big .u{color:var(--muted);font-size:15px}
+  .ram-note{color:var(--muted);font-size:14.5px;line-height:1.55;margin:10px 0 16px}
+  .ram-note b{color:var(--text)}
+  .bars{display:flex;align-items:flex-end;gap:5px;height:74px;border-bottom:1px solid var(--line);padding-bottom:0}
+  .bars i{flex:1;background:linear-gradient(180deg,var(--accent),rgba(94,201,138,.25));border-radius:4px 4px 0 0;min-height:8px}
+  .bars-cap{display:flex;justify-content:space-between;color:var(--faint);font-size:12px;margin-top:7px;font-family:"IBM Plex Mono",monospace}
+  .proc{width:100%;border-collapse:collapse;margin-top:16px;font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .proc td{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);color:#d7e4dc}
+  .proc td:last-child{text-align:right;color:var(--muted)}
+  .proc .sum td{color:var(--accent);font-weight:600;border-bottom:0}
+
+  .session-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .session-row:last-child{border-bottom:0}
+  .session-row .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+  .session-row .dot.off{background:#4a5a51}
+  .session-row .lbl{flex:1;min-width:0}
+  .session-row .lbl b{display:block;font-size:15px}
+  .session-row .lbl span{color:var(--faint);font-size:13px}
+  .session-row button{border:1px solid var(--line);border-radius:999px;padding:0 16px;font-size:13.5px;font-weight:600;color:var(--muted);flex:none}
+  .session-row button:hover{color:var(--text);border-color:var(--accent)}
+  .session-row button:disabled{opacity:.45;cursor:default}
+
+  /* editor */
+  .code{font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.7;white-space:pre;overflow-x:auto;color:#cfded4}
+  .code .c{color:var(--faint)} .code .k{color:var(--accent)} .code .s{color:var(--amber)}
+  .accent-pick{margin-top:18px;border-top:1px solid rgba(255,255,255,.07);padding-top:16px}
+  .accent-pick p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.5}
+  .accent-pick p b{color:var(--text)}
+  .accent-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .accent-btns button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0;min-height:44px}
+  .accent-btns button[aria-pressed="true"]{border-color:#fff}
+
+  /* notes window */
+  .check{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .check li{display:flex;gap:11px;line-height:1.5;font-size:15px;color:#d7e4dc}
+  .check li::before{content:"✓";color:var(--accent);font-weight:700;flex:none}
+  .check li small{display:block;color:var(--faint);font-size:13px}
+  .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:4px}
+  .folder{border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 10px;text-align:center;background:rgba(255,255,255,.025)}
+  .folder svg{width:30px;height:30px;color:var(--amber);margin-bottom:7px}
+  .folder span{display:block;font-size:13px;color:var(--muted);word-break:break-all}
+
+  /* XFCE panel */
+  .xfce-panel{
+    position:absolute;left:0;right:0;bottom:0;z-index:30;height:52px;display:flex;align-items:center;gap:8px;
+    padding:0 10px;background:linear-gradient(180deg,#2b333c,#20262e);border-top:1px solid rgba(255,255,255,.14);
+    transform:translateY(110%);transition:transform .4s cubic-bezier(.4,0,.2,1);
+  }
+  .desktop.xfce .xfce-panel{transform:none}
+  .xfce-start{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);
+    border-radius:6px;padding:0 14px;font-weight:600;font-size:14px;min-height:38px}
+  .xfce-start .void-mark{width:22px;height:22px;font-size:11px;border-width:2px}
+  .xfce-task{padding:0 14px;border-radius:6px;font-size:13.5px;color:#b9c6d2;background:rgba(255,255,255,.05);min-height:38px}
+  .xfce-task.on{background:rgba(122,165,196,.35);color:#fff}
+  .xfce-clock{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:#d5dee7;padding:0 8px;white-space:nowrap}
+
+  /* under-desktop bar */
+  .under{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .under .nav-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 18px;
+    font-weight:600;font-size:14.5px;color:var(--muted);min-height:42px}
+  .under .nav-btn:hover{color:var(--text);border-color:var(--accent)}
+  .under .nav-btn:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px;margin:0 auto}
+  .dots button{width:36px;height:36px;display:grid;place-items:center;padding:0}
+  .dots i{width:9px;height:9px;border-radius:999px;background:#33413a;display:block;transition:all .25s}
+  .dots button.active i{width:26px;background:var(--accent)}
+  .under .where{color:var(--faint);font-size:13.5px;font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- below ---------- */
+  .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:34px 0 14px}
+  .spec{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .spec .k{font-size:13px;color:var(--faint);margin-bottom:6px}
+  .spec .v{font-size:20px;font-weight:700;line-height:1.2}
+  .spec .v small{display:block;font-size:13.5px;font-weight:400;color:var(--muted);margin-top:5px;line-height:1.45}
+  .spec .v em{font-style:normal;color:var(--accent)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+  .card .sub{margin:0 0 16px;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .card ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+  .card li{display:flex;gap:11px;line-height:1.55;font-size:15px;color:#d7e4dc}
+  .card li::before{flex:none;font-weight:700}
+  .card.know li::before{content:"✓";color:var(--accent)}
+  .card.guess li::before{content:"?";color:var(--amber)}
+  .card li b{color:var(--text)}
+  .ask{margin-top:12px;background:linear-gradient(135deg,rgba(94,201,138,.13),rgba(94,201,138,.04));
+    border:1px solid rgba(94,201,138,.35);border-radius:var(--radius);padding:24px}
+  .ask h2{margin:0 0 8px;font-size:21px}
+  .ask p{margin:0;color:var(--muted);line-height:1.6;font-size:15.5px;max-width:72ch}
+  .ask p b{color:var(--text)}
+  .ask .qs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .ask .qs span{border:1px solid rgba(94,201,138,.4);border-radius:999px;padding:8px 14px;font-size:14px;color:#cfe8d8}
+  footer{margin-top:30px;color:var(--faint);font-size:13.5px;line-height:1.6}
+
+  @media (max-width:760px){
+    .wrap{padding:20px 14px 44px}
+    .controls{width:100%}
+    .desktop{height:640px;min-height:0;border-radius:18px}
+    .track{padding:72px 14px 22px;gap:14px}
+    .col{flex-basis:88%}
+    .col.narrow{flex-basis:88%}
+    .desktop.overview .col,.desktop.overview .col.narrow{flex-basis:46%}
+    .desktop.xfce .track{padding:16px 14px 70px}
+    .desktop.xfce .col,.desktop.xfce .col.narrow{flex:1 1 100%;min-height:47%}
+    .bar-title,#clockDate,.bar-icon.hide-m{display:none}
+    .ws-btn{min-width:32px;padding:0 6px}
+    .clock{font-size:13px;padding:0 2px}
+    .fetch{gap:16px}
+    .fetch dt{flex-basis:76px}
+    .two{grid-template-columns:1fr}
+    .xfce-task{display:none}
+    .xfce-task.on{display:block}
+    .under .where{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="intro">
+    <div class="intro-text">
+      <span class="pill"><i></i> recriação visual — não é print do teu PC</span>
+      <h1>Teu <span class="void">Void Linux</span>,<br>do jeito que tu contou.</h1>
+      <p><strong>Void + niri + DMS</strong>, XFCE guardado de fallback, idle de <strong>600–800&nbsp;MB</strong> e a interface editada até ficar bonitona — num notebook reaproveitado. Abaixo, uma recriação interativa do desktop — estrutura fiel ao setup, visual aproximado.</p>
+    </div>
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="Alternar sessão">
+        <button id="btnNiri" aria-pressed="true">niri + DMS</button>
+        <button id="btnXfce" aria-pressed="false">XFCE fallback</button>
+      </div>
+      <p class="hint">rola pro lado pra andar nas colunas · <kbd>←</kbd> <kbd>→</kbd> também funciona</p>
+    </div>
+  </header>
+
+  <!-- ================= DESKTOP ================= -->
+  <section class="desktop" id="desktop" aria-label="Recriação interativa do desktop Void Linux com niri e DMS">
+
+    <!-- DMS bar -->
+    <div class="dms-bar">
+      <div class="bar-group">
+        <span class="void-mark" aria-hidden="true">V</span>
+        <button class="ws-btn active" data-col="0" aria-label="Coluna 1: terminal">1</button>
+        <button class="ws-btn" data-col="1" aria-label="Coluna 2: monitor">2</button>
+        <button class="ws-btn" data-col="2" aria-label="Coluna 3: editor">3</button>
+        <button class="ws-btn" data-col="3" aria-label="Coluna 4: notas">4</button>
+      </div>
+      <div class="bar-group grow">
+        <span class="bar-title" id="barTitle"><b>terminal</b> — fastfetch</span>
+      </div>
+      <div class="bar-group">
+        <span class="ram-pill" id="ramPill" title="RAM em idle (simulada dentro da faixa que tu falou)">712 MB</span>
+        <button class="bar-icon hide-m" aria-label="Rede (decorativo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></button>
+        <button class="bar-icon hide-m" aria-label="Som (decorativo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+        <span class="clock"><span id="clockDate"></span><span id="clockTime" style="color:var(--text);margin:0"></span></span>
+      </div>
+    </div>
+
+    <!-- niri columns -->
+    <div class="track" id="track">
+
+      <!-- COL 1 · terminal -->
+      <article class="col" data-name="terminal">
+        <div class="window focused" data-title="terminal — fastfetch">
+          <div class="titlebar">
+            <span class="app-dot"></span>
+            <span class="t">terminal <span>· ~/</span></span>
+            <span class="win-btns"><button aria-label="Minimizar (decorativo)">–</button><button aria-label="Maximizar (decorativo)">▢</button><button aria-label="Fechar (decorativo)">✕</button></span>
+          </div>
+          <div class="win-body term">
+            <div class="prompt-line"><b>mikhy@void</b>:~$ fastfetch</div>
+            <div class="fetch" style="margin-top:14px">
+              <pre aria-hidden="true">   __       __
+   \ \     / /
+    \ \   / /
+     \ \_/ /
+      \   /
+       \ /
+        V
+   v o i d</pre>
+              <dl>
+                <div class="who"><b>mikhy</b>@<b>void</b></div>
+                <div class="rule">-----------------</div>
+                <div class="row"><dt>OS</dt><dd>Void Linux x86_64</dd></div>
+                <div class="row"><dt>WM</dt><dd>niri <span class="dim">(scrollable tiling)</span></dd></div>
+                <div class="row"><dt>Shell</dt><dd>DMS <span class="dim">· DankMaterialShell</span></dd></div>
+                <div class="row"><dt>Fallback</dt><dd>XFCE <span class="dim">· guardado, por via das dúvidas</span></dd></div>
+                <div class="row"><dt>Init</dt><dd>runit <span class="dim">· sem systemd, obrigado</span></dd></div>
+                <div class="row"><dt>Pacotes</dt><dd>xbps <span class="dim">· xbps-install -S</span></dd></div>
+                <div class="row"><dt>Memória</dt><dd><span id="fetchRam">712</span> MiB <span class="dim">em idle, logo após o boot</span></dd></div>
+                <div class="row"><dt>Uptime</dt><dd id="uptime">agora há pouco</dd></div>
+                <div class="swatches" aria-hidden="true">
+                  <i style="background:#3a4a41"></i><i style="background:#5ec98a"></i><i style="background:#5aa7c9"></i>
+                  <i style="background:#a78bda"></i><i style="background:#e8b45a"></i><i style="background:#e07a6a"></i>
+                  <i style="background:#e8f0ec"></i>
+                </div>
+              </dl>
+            </div>
+            <div class="term-out" id="termOut">dica: digita "help" aqui embaixo e aperta Enter.</div>
+            <form class="term-form" id="termForm">
+              <label for="termInput">$</label>
+              <input id="termInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                     placeholder="help · ram · xfce · niri · void" aria-label="Comando do terminal de mentirinha">
+              <button type="submit">rodar</button>
+            </form>
+          </div>
+        </div>
+      </article>
+
+      <!-- COL 2 · monitor + sessão -->
+      <article class="col narrow" data-name="monitor">
+        <div class="window" data-title="monitor — RAM em idle">
+          <div class="titlebar">
+            <span class="app-dot blue"></span>
+            <span class="t">monitor <span>· memória</span></span>
+            <span class="win-btns"><button aria-label="Minimizar (decorativo)">–</button><button aria-label="Fechar (decorativo)">✕</button></span>
+          </div>
+          <div class="win-body">
+            <div class="ram-big"><span class="n" id="ramBig">712</span><span class="u">MB em idle</span></div>
+            <p class="ram-note">Logo após o boot, com niri + DMS de pé: <b>entre 600 e 800&nbsp;MB</b>. É o número que tu falou — o resto aqui é encenação dentro dessa faixa.</p>
+            <div class="bars" id="bars" aria-hidden="true"></div>
+            <div class="bars-cap"><span>600 MB</span><span>faixa do idle</span><span>800 MB</span></div>
+            <table class="proc" aria-label="Consumo aproximado por processo (ilustrativo)">
+              <tr><td>niri</td><td>~140 MB</td></tr>
+              <tr><td>DMS (shell)</td><td>~210 MB</td></tr>
+              <tr><td>terminal + resto</td><td>~360 MB</td></tr>
+              <tr class="sum"><td>total</td><td id="procTotal">~712 MB</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="window" data-title="sessão — niri ou XFCE">
+          <div class="titlebar">
+            <span class="app-dot amber"></span>
+            <span class="t">sessão</span>
+            <span class="win-btns"><button aria-label="Fechar (decorativo)">✕</button></span>
+          </div>
+          <div class="win-body" style="padding-top:8px;padding-bottom:8px">
+            <div class="session-row">
+              <span class="dot" id="dotNiri"></span>
+              <span class="lbl"><b>niri + DMS</b><span>a sessão principal, a bonita</span></span>
+              <button id="sessNiri" disabled>em uso</button>
+            </div>
+            <div class="session-row">
+              <span class="dot off" id="dotXfce"></span>
+              <span class="lbl"><b>XFCE</b><span>fallback, se o niri der ruim um dia</span></span>
+              <button id="sessXfce">entrar</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- COL 3 · editor -->
+      <article class="col narrow" data-name="editor">
+        <div class="window" data-title="editor — config.kdl">
+          <div class="titlebar">
+            <span class="app-dot violet"></span>
+            <span class="t">editor <span>· ~/.config/niri/config.kdl</span></span>
+            <span class="win-btns"><button aria-label="Minimizar (decorativo)">–</button><button aria-label="Fechar (decorativo)">✕</button></span>
+          </div>
+          <div class="win-body">
+            <div class="code"><span class="c">// recriação — não é teu arquivo de verdade</span>
+<span class="k">input</span> {
+    keyboard { xkb { layout <span class="s">"br"</span> } }
+    touchpad { tap; natural-scroll }
+}
+
+<span class="k">layout</span> {
+    gaps <span class="s">16</span>
+    center-focused-column <span class="s">"never"</span>
+    focus-ring {
+        width <span class="s">2</span>
+        active-color <span class="s">"#5ec98a"</span>
+    }
+}
+
+<span class="k">binds</span> {
+    Mod+Return { spawn <span class="s">"terminal"</span>; }
+    Mod+Left   { focus-column-left; }
+    Mod+Right  { focus-column-right; }
+    Mod+O      { toggle-overview; }
+}</div>
+            <div class="accent-pick">
+              <p><b>Cor do DMS:</b> eu chutei esse verde do Void. Se o teu era outra cor, clica aí e vê como fica — depois me fala qual era.</p>
+              <div class="accent-btns" id="accentBtns">
+                <button data-accent="#5ec98a" style="background:#5ec98a" aria-pressed="true" aria-label="Verde Void"></button>
+                <button data-accent="#4fc3d9" style="background:#4fc3d9" aria-pressed="false" aria-label="Ciano"></button>
+                <button data-accent="#a78bda" style="background:#a78bda" aria-pressed="false" aria-label="Roxo"></button>
+                <button data-accent="#e8b45a" style="background:#e8b45a" aria-pressed="false" aria-label="Âmbar"></button>
+                <button data-accent="#e07a9a" style="background:#e07a9a" aria-pressed="false" aria-label="Rosa"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- COL 4 · notas + arquivos -->
+      <article class="col narrow" data-name="notas">
+        <div class="window" data-title="notas — o que eu sei desse setup">
+          <div class="titlebar">
+            <span class="app-dot"></span>
+            <span class="t">notas <span>· esse-setup.txt</span></span>
+            <span class="win-btns"><button aria-label="Fechar (decorativo)">✕</button></span>
+          </div>
+          <div class="win-body">
+            <ul class="check">
+              <li><span>Void Linux com <b>niri + DMS</b><small>não era end4, não era Hyprland — tu me corrigiu nisso</small></span></li>
+              <li><span>XFCE mantido de <b>fallback</b></span></li>
+              <li><span>Idle de <b>600–800 MB</b> de RAM</span></li>
+              <li><span>Tu <b>editou a interface</b> até ficar bonitona</span></li>
+              <li><span>Rodava num <b>notebook reaproveitado</b><small>hardware modesto, sistema enxuto</small></span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="window" data-title="arquivos">
+          <div class="titlebar">
+            <span class="app-dot amber"></span>
+            <span class="t">arquivos <span>· ~/</span></span>
+            <span class="win-btns"><button aria-label="Fechar (decorativo)">✕</button></span>
+          </div>
+          <div class="win-body">
+            <div class="folders">
+              <div class="folder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>.config</span></div>
+              <div class="folder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Documentos</span></div>
+              <div class="folder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Downloads</span></div>
+              <div class="folder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Imagens</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- XFCE panel -->
+    <div class="xfce-panel" aria-hidden="true">
+      <span class="xfce-start"><span class="void-mark">V</span> Aplicativos</span>
+      <span class="xfce-task on">terminal</span>
+      <span class="xfce-task">monitor</span>
+      <span class="xfce-task">editor</span>
+      <span class="xfce-task">arquivos</span>
+      <span class="xfce-clock" id="xfceClock"></span>
+    </div>
+  </section>
+
+  <div class="under">
+    <button class="nav-btn" id="prevBtn">← coluna anterior</button>
+    <div class="dots" id="dots" role="group" aria-label="Ir para a coluna"></div>
+    <span class="where" id="where">coluna 1/4 · terminal</span>
+    <button class="nav-btn" id="overviewBtn" aria-pressed="false">visão geral</button>
+    <button class="nav-btn" id="nextBtn">próxima coluna →</button>
+  </div>
+
+  <!-- ================= facts ================= -->
+  <section class="specs" aria-label="Resumo do setup">
+    <div class="spec"><div class="k">sistema</div><div class="v">Void Linux<small>runit + xbps, rolling release</small></div></div>
+    <div class="spec"><div class="k">compositor</div><div class="v">niri<small>janelas em colunas que rolam pro lado, igual aqui em cima</small></div></div>
+    <div class="spec"><div class="k">shell</div><div class="v">DMS<small>DankMaterialShell — barra, launcher, o visual todo</small></div></div>
+    <div class="spec"><div class="k">fallback</div><div class="v">XFCE<small>guardado pra se o niri um dia não subir</small></div></div>
+    <div class="spec"><div class="k">RAM em idle</div><div class="v"><em>600–800 MB</em><small>logo após o boot, do jeito que tu contou</small></div></div>
+  </section>
+
+  <section class="two">
+    <div class="card know">
+      <h2>O que eu sei</h2>
+      <p class="sub">Isso veio de ti, então tá na página como fato:</p>
+      <ul>
+        <li><span><b>Void + niri + DMS</b> — e não end4/Hyprland, que era o que eu tinha entendido errado antes</span></li>
+        <li><span><b>XFCE de fallback</b>, instalado junto</span></li>
+        <li><span><b>600–800 MB</b> de RAM em idle</span></li>
+        <li><span>Tu <b>mexeu na interface</b> até ela ficar do teu gosto</span></li>
+        <li><span>Era num <b>notebook reaproveitado</b></span></li>
+      </ul>
+    </div>
+    <div class="card guess">
+      <h2>O que eu chutei</h2>
+      <p class="sub">Isso é encenação pra página ficar visualizável — provavelmente não é igual ao teu:</p>
+      <ul>
+        <li><span>O <b>wallpaper</b> e esse verde como cor principal</span></li>
+        <li><span>A <b>barra do DMS em cima</b>, nesse formato de pílulas</span></li>
+        <li><span>Quais <b>apps estavam abertos</b> e em que coluna</span></li>
+        <li><span>O conteúdo do <b>config.kdl</b> e os atalhos</span></li>
+        <li><span>A <b>fonte</b>, os ícones e o desenho das janelas</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ask">
+    <h2>Me corrige aí</h2>
+    <p>Olha o desktop ali em cima e me fala o que tá diferente do teu de verdade. Quanto mais tu corrigir, mais a recriação fica parecida — e eu guardo a versão certa pra não confundir de novo.</p>
+    <div class="qs">
+      <span>a barra era em cima ou embaixo?</span>
+      <span>qual era a cor principal?</span>
+      <span>o wallpaper era qual?</span>
+      <span>quais apps tu deixava abertos?</span>
+      <span>o terminal era qual?</span>
+    </div>
+  </section>
+
+  <footer>Recriação feita a partir dos registros desse setup. As specs do notebook não foram registradas, então nenhuma foi inventada aqui.</footer>
+</div>
+
+<script>
+(function(){
+  var desktop = document.getElementById('desktop');
+  var track = document.getElementById('track');
+  var cols = Array.prototype.slice.call(track.querySelectorAll('.col'));
+  var wsBtns = Array.prototype.slice.call(document.querySelectorAll('.ws-btn'));
+  var barTitle = document.getElementById('barTitle');
+  var where = document.getElementById('where');
+  var current = 0, mode = 'niri';
+
+  /* dots */
+  var dotsWrap = document.getElementById('dots');
+  var dots = cols.map(function(col, i){
+    var b = document.createElement('button');
+    b.setAttribute('aria-label', 'Ir para a coluna ' + (i+1) + ': ' + col.dataset.name);
+    b.innerHTML = '<i></i>';
+    b.addEventListener('click', function(){ goTo(i); });
+    dotsWrap.appendChild(b);
+    return b;
+  });
+
+  function setCurrent(i){
+    current = Math.max(0, Math.min(cols.length - 1, i));
+    wsBtns.forEach(function(b, j){ b.classList.toggle('active', j === current); });
+    dots.forEach(function(b, j){ b.classList.toggle('active', j === current); });
+    where.textContent = 'coluna ' + (current+1) + '/' + cols.length + ' · ' + cols[current].dataset.name;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === cols.length - 1;
+  }
+  function goTo(i){
+    i = Math.max(0, Math.min(cols.length - 1, i));
+    if (mode === 'niri') {
+      var col = cols[i];
+      track.scrollTo({ left: col.offsetLeft - (track.clientWidth - col.clientWidth) / 2, behavior: 'smooth' });
+    }
+    setCurrent(i);
+    var win = cols[i].querySelector('.window');
+    if (win) focusWindow(win);
+  }
+  wsBtns.forEach(function(b){ b.addEventListener('click', function(){ goTo(+b.dataset.col); }); });
+  document.getElementById('prevBtn').addEventListener('click', function(){ goTo(current - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ goTo(current + 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight') goTo(current + 1);
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+  });
+
+  /* sync workspace with manual scroll */
+  var scrollTick = false;
+  track.addEventListener('scroll', function(){
+    if (mode !== 'niri' || scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(function(){
+      scrollTick = false;
+      var center = track.scrollLeft + track.clientWidth / 2, best = 0, bestDist = Infinity;
+      cols.forEach(function(col, i){
+        var d = Math.abs(col.offsetLeft + col.clientWidth / 2 - center);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      if (best !== current) setCurrent(best);
+    });
+  });
+
+  /* drag to scroll (background / titlebars), like grabbing the strip */
+  var dragging = false, startX = 0, startScroll = 0, moved = false;
+  track.addEventListener('pointerdown', function(e){
+    if (mode !== 'niri' || e.target.closest('button,input,a')) return;
+    dragging = true; moved = false; startX = e.clientX; startScroll = track.scrollLeft;
+  });
+  window.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    var dx = e.clientX - startX;
+    if (Math.abs(dx) > 4) moved = true;
+    track.scrollLeft = startScroll - dx;
+  });
+  window.addEventListener('pointerup', function(){ dragging = false; });
+
+  /* focus windows */
+  function focusWindow(win){
+    document.querySelectorAll('.window.focused').forEach(function(w){ w.classList.remove('focused'); });
+    win.classList.add('focused');
+    var t = win.dataset.title || '';
+    var parts = t.split(' — ');
+    barTitle.innerHTML = '<b></b>' + (parts[1] ? ' — ' : '');
+    barTitle.querySelector('b').textContent = parts[0];
+    if (parts[1]) barTitle.appendChild(document.createTextNode(parts[1]));
+  }
+  document.querySelectorAll('.window').forEach(function(win){
+    win.addEventListener('pointerdown', function(){ focusWindow(win); });
+  });
+
+  /* overview */
+  var overviewBtn = document.getElementById('overviewBtn');
+  overviewBtn.addEventListener('click', function(){
+    var on = desktop.classList.toggle('overview');
+    overviewBtn.setAttribute('aria-pressed', String(on));
+    overviewBtn.textContent = on ? 'sair da visão geral' : 'visão geral';
+    if (!on) goTo(current);
+  });
+
+  /* session toggle niri <-> XFCE */
+  var btnNiri = document.getElementById('btnNiri'), btnXfce = document.getElementById('btnXfce');
+  var sessNiri = document.getElementById('sessNiri'), sessXfce = document.getElementById('sessXfce');
+  function setMode(m){
+    mode = m;
+    desktop.classList.toggle('xfce', m === 'xfce');
+    btnNiri.setAttribute('aria-pressed', String(m === 'niri'));
+    btnXfce.setAttribute('aria-pressed', String(m === 'xfce'));
+    sessNiri.disabled = m === 'niri'; sessNiri.textContent = m === 'niri' ? 'em uso' : 'entrar';
+    sessXfce.disabled = m === 'xfce'; sessXfce.textContent = m === 'xfce' ? 'em uso' : 'entrar';
+    document.getElementById('dotNiri').classList.toggle('off', m !== 'niri');
+    document.getElementById('dotXfce').classList.toggle('off', m !== 'xfce');
+    overviewBtn.disabled = m === 'xfce';
+    if (m === 'niri') setTimeout(function(){ goTo(current); }, 60);
+  }
+  btnNiri.addEventListener('click', function(){ setMode('niri'); });
+  btnXfce.addEventListener('click', function(){ setMode('xfce'); });
+  sessNiri.addEventListener('click', function(){ setMode('niri'); });
+  sessXfce.addEventListener('click', function(){ setMode('xfce'); });
+
+  /* clock */
+  function tickClock(){
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2,'0'), mm = String(now.getMinutes()).padStart(2,'0');
+    var days = ['dom','seg','ter','qua','qui','sex','sáb'];
+    document.getElementById('clockTime').textContent = hh + ':' + mm;
+    document.getElementById('clockDate').textContent = days[now.getDay()] + ' ' + now.getDate() + '/' + (now.getMonth()+1);
+    document.getElementById('xfceClock').textContent = hh + ':' + mm;
+  }
+  tickClock(); setInterval(tickClock, 20000);
+
+  /* RAM simulation, always inside the 600–800 MB he reported */
+  var ram = 712;
+  var barsWrap = document.getElementById('bars');
+  var barEls = [];
+  for (var i = 0; i < 28; i++){
+    var el = document.createElement('i');
+    barsWrap.appendChild(el); barEls.push(el);
+  }
+  function paintRam(){
+    document.getElementById('ramPill').textContent = ram + ' MB';
+    document.getElementById('ramBig').textContent = ram;
+    document.getElementById('fetchRam').textContent = ram;
+    document.getElementById('procTotal').textContent = '~' + ram + ' MB';
+  }
+  function paintBars(){
+    barEls.forEach(function(el, i){
+      var v = 640 + Math.round(Math.sin(i * 1.7) * 45 + Math.sin(i * .53) * 55);
+      v = Math.max(612, Math.min(788, v));
+      el.style.height = Math.round((v - 560) / 280 * 100) + '%';
+    });
+  }
+  paintRam(); paintBars();
+  setInterval(function(){
+    ram = Math.max(628, Math.min(786, ram + Math.round((Math.random() - .5) * 26)));
+    paintRam();
+  }, 2600);
+
+  /* accent picker */
+  document.querySelectorAll('#accentBtns button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.documentElement.style.setProperty('--accent', b.dataset.accent);
+      document.querySelectorAll('#accentBtns button').forEach(function(x){
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+    });
+  });
+
+  /* fake terminal */
+  var out = document.getElementById('termOut');
+  var form = document.getElementById('termForm');
+  var input = document.getElementById('termInput');
+  var bootedAt = Date.now();
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var raw = input.value.trim(), cmd = raw.toLowerCase();
+    input.value = '';
+    if (!raw) return;
+    var reply;
+    if (cmd === 'help' || cmd === 'ajuda') reply = 'comandos: fastfetch · ram · void · niri · xfce · uptime · clear';
+    else if (cmd === 'ram' || cmd === 'free' || cmd === 'free -h') reply = 'Mem: ' + ram + ' MiB em uso — dentro da faixa de 600–800 que tu falou.';
+    else if (cmd === 'fastfetch' || cmd === 'neofetch') reply = 'Void Linux · niri · DMS · ' + ram + ' MiB em idle. (o desenho tá ali em cima)';
+    else if (cmd === 'void') reply = 'Void: runit no lugar do systemd, xbps no lugar do apt. Leve do jeito que tu gosta.';
+    else if (cmd === 'niri') { setMode('niri'); reply = 'sessão niri + DMS — colunas rolando pro lado.'; }
+    else if (cmd === 'xfce') { setMode('xfce'); reply = 'sessão XFCE (fallback) — painel embaixo, janelas do jeito clássico.'; }
+    else if (cmd === 'uptime') reply = 'up ' + Math.max(1, Math.round((Date.now() - bootedAt) / 60000)) + ' min nesta recriação.';
+    else if (cmd === 'clear') { out.textContent = ''; return; }
+    else if (cmd === 'end4' || cmd === 'hyprland') reply = 'não era esse não — tu mesmo me corrigiu: era niri + DMS.';
+    else reply = 'bash: ' + raw + ': comando não encontrado (tenta "help")';
+    out.textContent = '$ ' + raw + '\n' + reply;
+  });
+
+  setCurrent(0);
+})();
+</script>
+</body>
+</html>
