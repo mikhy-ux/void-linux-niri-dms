@@ -11,13 +11,13 @@ Registro e visualização de um setup Void Linux enxuto, montado num notebook re
 - **Shell:** [DMS — DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell) — barra, workspaces, relógio e controles
 - **Fallback:** XFCE mantido instalado, selecionável na tela de login (LightDM)
 - **Consumo:** **600–800 MB de RAM** em idle, logo após o boot, com a interface do niri/DMS no ar
-- Não era end4/Hyprland — a interface foi montada e editada na mão sobre niri + DMS
+- **Design baseado no [end4](https://github.com/end-4/dots-hyprland)** (end-4/illogical-impulse): a linguagem visual Material You do end4, refeita e editada na mão sobre niri + DMS — não era o end4/Hyprland instalado como veio
 
 ## O que tem aqui
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Recriação interativa do desktop: barra do DMS, colunas roláveis estilo niri, terminal com fastfetch, visão geral e alternância para o XFCE fallback. É só abrir no navegador. |
+| `index.html` | Recriação interativa do desktop no design baseado no end4: barra flutuante em pílula, sidebar de ajustes rápidos, dock, cor dinâmica estilo matugen, colunas roláveis do niri, terminal com fastfetch e alternância para o XFCE fallback. É só abrir no navegador. |
 | `auditoria-void.sh` | Script de auditoria somente leitura usado na máquina: gera um relatório de sistema, armazenamento, entrada, energia, serviços runit, sessão e consumo. Não instala nem altera nada. |
 | `coletar-configs.sh` | Junta as configurações do design (niri, DMS, temas, terminal) num tarball, para trazer as dotfiles originais para cá. Não coleta senhas, chaves nem dados de navegador. |
 
