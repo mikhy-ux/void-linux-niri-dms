@@ -22,7 +22,7 @@ Registro e visualização de um setup Void Linux enxuto num notebook reaproveita
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | Recriação interativa do desktop no design do print do end4pC: rua de paralelepípedo ao pôr do sol, paleta quente derivada do wallpaper, barra fina escura com workspaces em numerais chineses, relógio gigante, card de mídia com letra, coluna de clima/calendário/recursos, seletor dos seis estilos de barra, colunas roláveis do niri e alternância para o XFCE. É só abrir no navegador. |
+| `index.html` | Recriação interativa do desktop no design do print do end4pC: barra fina escura com workspaces em numerais chineses, relógio gigante, card de mídia com letra, coluna de clima/calendário/recursos, seletor dos seis estilos de barra, colunas roláveis do niri e alternância para o XFCE. O wallpaper usado era de anime; enquanto a imagem não entra no repo, a prévia usa a referência visual do print do projeto. É só abrir no navegador. |
 | `auditoria-void.sh` | Script de auditoria somente leitura usado na máquina: gera um relatório de sistema, armazenamento, entrada, energia, serviços runit, sessão e consumo. Não instala nem altera nada. |
 | `coletar-configs.sh` | Junta as configurações do design (niri, DMS, temas, terminal) num tarball, para trazer as dotfiles originais para cá. Não coleta senhas, chaves nem dados de navegador. |
 
@@ -30,7 +30,7 @@ Registro e visualização de um setup Void Linux enxuto num notebook reaproveita
 
 - [ ] Dotfiles originais (`~/.config/niri`, `~/.config/DankMaterialShell`, temas)
 - [ ] Print da tela final e o estilo de barra escolhido entre os seis do end4pC
-- [ ] Wallpaper final, se diferente do padrão do end4pC
+- [ ] Imagem do wallpaper de anime que era usado (diferente do padrão do end4pC; a paleta final vinha dele)
 
 ## Como coletar da máquina original
 
